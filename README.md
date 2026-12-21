@@ -1,8 +1,13 @@
 # Servis Sinar Jaya — Bengkel Elektronik Simulator Web
 
-Game simulasi bengkel servis elektronik Indonesia **3D berbasis web** (**Three.js WebGL lokal + Vanilla JS ES Modules, tanpa CDN eksternal**), terinspirasi dari **Servis Jaya**. Bisa dimainkan langsung di browser desktop maupun HP tanpa instalasi dan tanpa server backend (progres tersimpan otomatis di `localStorage`).
+Game simulasi bengkel servis elektronik Indonesia berbasis web dalam **2 mode visual** — **3D WebGL (`Three.js`)** dan **2D HD Ilustrasi (`./2d/`)** — terinspirasi dari **Servis Jaya**. Bisa dimainkan langsung di browser desktop maupun HP tanpa instalasi dan tanpa server backend (progres tersimpan otomatis di `localStorage`).
+
+- **Versi 3D WebGL**: `/` (`https://rtbrnjn.github.io/servis-sinar-jaya/`)
+- **Versi 2D HD Ilustrasi**: `/2d/` (`https://rtbrnjn.github.io/servis-sinar-jaya/2d/`)
 
 ## Fitur Utama
+
+- **Edisi 2D HD Ilustrasi (`./2d/`)**: Latar bengkel *hand-painted* beresolusi tinggi dengan paralaks pointer, perubahan pencahayaan pagi–sore–malam, hujan deras, mati listrik + lampu darurat, 8 potret karakter & 9 sprite perangkat HD transparan, serta meja kerja kayu + *cutting mat* + PCB hijau HD + casing radio/HP detail!
 
 - **Bengkel Diorama 3D Isometrik Interaktif (`Three.js WebGL`)**: Potongan ruangan *low-poly* dengan lantai keramik, dinding bata terakota, trotoar berjalur kuning, pintu kaca, papan tarif hijau, pegboard alat, jam dinding analog 3D real-time, cuaca hujan 3D, mati listrik + lampu darurat, spanduk toko saingan Hari 5+, ekspansi **Sewa Ruko Sebelah**, serta **seret untuk putar kamera 3D & scroll untuk zoom**.
 - **Meja Kerja 3D POV (`workbench3d.js`)**: Meja kayu dengan cutting mat bergaris, organizer komponen transparan, multimeter digital kuning, toolbox merah, gulungan timah, perangkat 3D yang bisa dibuka tutupnya, dan alat 3D animasi (obeng, solder berasap, kuas, heat gun, probe, pinset).
