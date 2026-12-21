@@ -1,0 +1,189 @@
+:root {
+  /* Warm Indonesian Kampung Electronics Kiosk Palette */
+  --bg-cream: #f4ece0;
+  --bg-wall: #ece2d0;
+  --bg-paper: #fcf7ec;
+  --bg-paper-dark: #efe5d0;
+
+  /* Brand Teal Rolling Shutter & Enamel Sign */
+  --teal-900: #113a36;
+  --teal-800: #184e49;
+  --teal-700: #1f645d;
+  --teal-600: #297c73;
+  --teal-200: #b8dbd5;
+  --teal-100: #dff0ec;
+
+  /* Teak Wood Workbench & Terracotta */
+  --wood-900: #422514;
+  --wood-700: #6e3f23;
+  --wood-600: #8c522d;
+  --wood-400: #ba7c50;
+
+  /* Brass, Amber Lamp & Copper Pads */
+  --amber-700: #9f5b0d;
+  --amber-600: #c97714;
+  --amber-500: #e59322;
+  --amber-200: #f8deae;
+  --amber-100: #fdf1d8;
+
+  /* Soldering Mat & PCB Emerald */
+  --mat-900: #102a2e;
+  --mat-800: #183d43;
+  --pcb-green: #185e3c;
+  --pcb-dark: #0f4028;
+  --pcb-trace: #278a57;
+  --copper: #e8bc55;
+
+  /* Semantic Feedback */
+  --ok-green: #1f9d55;
+  --ok-bg: #dcfce7;
+  --warn-orange: #d97706;
+  --warn-bg: #fef3c7;
+  --err-red: #c53030;
+  --err-bg: #fee2e2;
+
+  /* Ink & Neutrals */
+  --ink-900: #1f1b16;
+  --ink-700: #463e34;
+  --ink-500: #6f6557;
+  --ink-300: #b9ae9c;
+  --ink-200: #d9cfc0;
+  --white: #ffffff;
+
+  /* Typography */
+  --font-display: 'Archivo Black', Impact, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Shadows */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  --shadow-sm: 0 2px 6px rgba(31, 27, 22, 0.1);
+  --shadow-md: 0 8px 22px rgba(31, 27, 22, 0.16);
+  --shadow-lg: 0 18px 46px rgba(17, 24, 22, 0.34);
+  --ink-border: 2px solid #2a241c;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+  background: var(--teal-900);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Tactile Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  border-radius: var(--r-md);
+  border: var(--ink-border);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  box-shadow: 0 3px 0 rgba(31, 27, 22, 0.78);
+  text-decoration: none;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(31, 27, 22, 0.85);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(31, 27, 22, 0.85);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--teal-700);
+  color: var(--bg-paper);
+}
+.btn-primary:hover:not(:disabled) { background: var(--teal-600); }
+
+.btn-amber {
+  background: var(--amber-500);
+  color: var(--ink-900);
+}
+.btn-amber:hover:not(:disabled) { background: #f0a435; }
+
+.btn-ghost {
+  background: var(--bg-paper);
+  color: var(--ink-900);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--bg-paper-dark); }
+
+.btn-danger-ghost {
+  background: var(--err-bg);
+  color: var(--err-red);
+  border-color: var(--err-red);
+  box-shadow: 0 3px 0 rgba(197, 48, 48, 0.55);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  border-radius: var(--r-sm);
+}
+
+.btn-lg {
+  padding: 12px 22px;
+  font-size: 1rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.icon-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: var(--ink-border);
+  background: var(--bg-paper);
+  color: var(--ink-900);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, transform 0.12s;
+}
+.icon-close:hover {
+  background: var(--err-bg);
+  color: var(--err-red);
+  transform: scale(1.06);
+}

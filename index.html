@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Simulasi bengkel servis elektronik Indonesia berbasis web. Terima pelanggan, tawar harga, perbaiki perangkat lewat 15 minigame meja kerja, dan besarkan kiosmu." />
+  <title>Servis Sinar Jaya — Bengkel Elektronik Simulator Web</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23184e49'/%3E%3Crect x='14' y='18' width='36' height='28' rx='5' fill='%23fcf7ec' stroke='%231f1b16' stroke-width='3'/%3E%3Ccircle cx='28' cy='32' r='7' fill='%23e59322' stroke='%231f1b16' stroke-width='2.5'/%3E%3Crect x='39' y='25' width='6' height='14' rx='2' fill='%231f645d'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/modals.css" />
+  <link rel="stylesheet" href="./css/workbench.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Animated Live Shop Canvas (visible on title & gameplay) -->
+    <canvas id="shop-canvas" class="shop-canvas" aria-label="Tampilan bengkel Servis Sinar Jaya"></canvas>
+
+    <!-- TITLE SCREEN OVERLAY -->
+    <section id="title-screen" class="title-screen" aria-label="Layar Utama">
+      <div class="title-backdrop"></div>
+      <div class="title-card">
+        <div class="signboard">
+          <div class="signboard-bolts">
+            <span></span><span></span>
+          </div>
+          <p class="signboard-sub">BENGKEL ELEKTRONIK &bull; EST. 1998</p>
+          <h1 class="signboard-title">SERVIS SINAR JAYA</h1>
+          <p class="signboard-tagline">Terima Servis Radio, Kipas, HP, TV Tabung, Konsol &amp; Laptop</p>
+        </div>
+
+        <p class="title-story">
+          Bapak sudah pensiun dan menitipkan kios kecilnya kepadamu. Buka toko jam delapan, sambut warga, tawar harga, solder sendiri di meja kerja, dan lunasi cicilan koperasi. Selamat bekerja, <strong>Mas Raka</strong>.
+        </p>
+
+        <div class="save-slots" id="save-slots" aria-label="Slot Simpanan">
+          <!-- Populated dynamically by main.js -->
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-audio-title" class="btn btn-ghost btn-sm" type="button">
+            Suara: <span id="title-sound-label">Hidup</span>
+          </button>
+          <span class="version-tag">Web Edition &bull; Offline LocalStorage</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW GAME MODAL (Difficulty Selection) -->
+    <div id="new-game-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="new-game-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h2 id="new-game-title">Buka Kios Baru</h2>
+            <p class="modal-sub">Pilih tingkat kesulitan untuk Slot <span id="new-game-slot-num">1</span></p>
+          </div>
+          <button class="icon-close" data-close-modal="new-game-modal" aria-label="Tutup">&times;</button>
+        </div>
+
+        <div class="name-input-row">
+          <label for="player-name-input">Nama Teknisi</label>
+          <input id="player-name-input" type="text" maxlength="18" value="Mas Raka" placeholder="Mas Raka" />
+        </div>
+
+        <div class="difficulty-grid" id="difficulty-grid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="new-game-modal" type="button">Batal</button>
+          <button id="btn-confirm-new-game" class="btn btn-primary btn-lg" type="button">Buka Toko Pukul 08:00</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GAME HUD -->
+    <header id="game-hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-chip hud-day">
+          <span class="chip-label">HARI</span>
+          <strong id="hud-day-num">1</strong>
+        </div>
+        <div class="hud-chip hud-clock" id="hud-clock-chip">
+          <span class="chip-label" id="hud-phase-label">BUKA</span>
+          <strong id="hud-clock">08:00</strong>
+        </div>
+        <button id="btn-speed-toggle" class="btn-hud-pill" type="button" title="Atur kecepatan waktu (Spasi untuk jeda)">
+          <span id="hud-speed-label">1x</span>
+        </button>
+        <div class="hud-event-badge hidden" id="hud-event-badge"></div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-chip hud-cash">
+          <span class="chip-label">KAS TOKO</span>
+          <strong id="hud-cash">Rp450.000</strong>
+        </div>
+        <div class="hud-chip hud-rep">
+          <span class="chip-label">REPUTASI</span>
+          <strong id="hud-rep">25</strong>
+        </div>
+        <div class="hud-chip hud-level">
+          <span class="chip-label" id="hud-level-label">LV.1</span>
+          <div class="xp-bar-wrap" title="Progres XP">
+            <div class="xp-bar-fill" id="hud-xp-fill"></div>
+          </div>
+        </div>
+        <div class="hud-chip hud-loan" id="hud-loan-chip" title="Cicilan Koperasi">
+          <span class="chip-label" id="hud-loan-label">CICILAN H7</span>
+          <strong id="hud-loan-amount">Rp400rb</strong>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-open-pos" class="btn-hud" type="button" title="Buka Lapak POS &amp; Part (P)">Lapak POS</button>
+        <button id="btn-open-upgrade" class="btn-hud" type="button" title="Upgrade Alat, Toko &amp; Staf (U)">Upgrade</button>
+        <button id="btn-open-ledger" class="btn-hud" type="button" title="Buku Kas &amp; Cicilan">Buku Kas</button>
+        <button id="btn-mute" class="btn-hud btn-hud-icon" type="button" title="Suara Hidup/Mati" aria-label="Suara">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button id="btn-pause" class="btn-hud btn-hud-icon" type="button" title="Menu Jeda (Esc)" aria-label="Menu Jeda">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- POWER OUTAGE ALERT BAR -->
+    <div id="power-cut-banner" class="alert-banner hidden" role="alert">
+      <span><strong>Mati Listrik!</strong> Lampu darurat menyala, pelanggan cepat gelisah.</span>
+      <button id="btn-fix-mcb" class="btn btn-amber btn-sm" type="button">Cek Sekring MCB</button>
+    </div>
+
+    <!-- ACTIVE QUEUE DOCK (Bottom-left during gameplay) -->
+    <aside id="queue-dock" class="queue-dock hidden" aria-label="Antrian Servis">
+      <div class="dock-header">
+        <span>Antrian Servis</span>
+        <strong id="queue-count">0 / 4</strong>
+      </div>
+      <div class="queue-list" id="queue-list">
+        <p class="dock-empty">Belum ada servisan. Sambut pelanggan di konter!</p>
+      </div>
+      <div class="dock-footer">
+        <button id="btn-close-early" class="btn btn-ghost btn-sm hidden" type="button">Tutup Toko Sekarang</button>
+      </div>
+    </aside>
+
+    <!-- WAITING COUNTER CALLOUT (Bottom-right when customer waits at counter) -->
+    <div id="counter-callout" class="counter-callout hidden">
+      <div class="callout-avatar" id="callout-avatar">👴</div>
+      <div class="callout-info">
+        <strong id="callout-name">Kakek Harun</strong>
+        <span id="callout-device">Radio Transistor &bull; Suara kecil</span>
+        <div class="patience-track"><div class="patience-fill" id="callout-patience"></div></div>
+      </div>
+      <button id="btn-greet-customer" class="btn btn-primary btn-sm" type="button">Layani</button>
+    </div>
+
+    <!-- SPECIAL EVENT POPUP (Preman / Wong Baim / Price Surge) -->
+    <div id="event-toast-card" class="event-toast-card hidden" role="alertdialog" aria-live="polite">
+      <h3 id="event-card-title">Kejadian Hari Ini</h3>
+      <p id="event-card-desc"></p>
+      <div class="event-card-actions" id="event-card-actions"></div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- CUSTOMER COUNTER & HAGGLING MODAL -->
+    <div id="customer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cust-modal-title">
+      <div class="modal-card modal-customer">
+        <div class="modal-header">
+          <div class="cust-head">
+            <div class="cust-portrait" id="cust-portrait"></div>
+            <div>
+              <div class="cust-badges" id="cust-badges"></div>
+              <h2 id="cust-modal-title">Kakek Harun</h2>
+              <p class="modal-sub" id="cust-archetype-hint">Sabar &bull; Hemat</p>
+            </div>
+          </div>
+          <button class="icon-close" data-close-modal="customer-modal" aria-label="Tutup">&times;</button>
+        </div>
+
+        <div class="cust-body">
+          <div class="cust-device-preview" id="cust-device-preview"></div>
+          <div class="cust-speech">
+            <div class="speech-bubble" id="cust-complaint">"Mas, radionya suaranya kecil banget padahal volume sudah mentok."</div>
+            <div class="cust-meta-grid">
+              <div class="meta-box">
+                <span>Perangkat</span>
+                <strong id="cust-device-name">Radio Transistor</strong>
+              </div>
+              <div class="meta-box">
+                <span>Estimasi Waktu</span>
+                <strong id="cust-est-time">30 menit</strong>
+              </div>
+              <div class="meta-box">
+                <span>Kesulitan</span>
+                <strong id="cust-difficulty-stars">★☆☆☆☆</strong>
+              </div>
+              <div class="meta-box">
+                <span>Kebutuhan Part</span>
+                <strong id="cust-parts-req">Resistor, Timah</strong>
+              </div>
+            </div>
+            <div id="cust-tool-warning" class="inline-warn hidden"></div>
+            <div id="cust-warranty-panel" class="warranty-panel hidden">
+              <p>Pelanggan menunjukkan nota klaim garansi 30 hari.</p>
+              <div class="warranty-actions">
+                <button id="btn-check-warranty" class="btn btn-amber btn-sm" type="button">Periksa Nota Dulu</button>
+                <span id="warranty-check-result" class="warranty-result"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="price-tiers" id="price-tiers">
+          <!-- Populated dynamically: Murah, Wajar, Mahal -->
+        </div>
+
+        <div class="modal-footer modal-footer-between">
+          <button id="btn-reject-customer" class="btn btn-danger-ghost" type="button">Tolak Pelanggan</button>
+          <span class="footer-note" id="cust-queue-note">Slot antrian tersedia: 4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKBENCH SCREEN (Full interactive repair view) -->
+    <section id="workbench-screen" class="workbench-screen hidden" aria-label="Meja Kerja Servis">
+      <div class="wb-topbar">
+        <div class="wb-job-info">
+          <button id="btn-wb-back" class="btn btn-ghost btn-sm" type="button">&larr; Kembali ke Toko</button>
+          <div>
+            <h2 id="wb-device-title">Radio Transistor</h2>
+            <p id="wb-complaint-sub">Suara kecil atau hilang &bull; Kakek Harun</p>
+          </div>
+        </div>
+        <div class="wb-step-strip" id="wb-step-strip" aria-label="Urutan Langkah Servis"></div>
+        <div class="wb-metrics">
+          <div class="wb-stat">
+            <span>MUTU</span>
+            <strong id="wb-quality-pct">100%</strong>
+          </div>
+          <div class="wb-stat">
+            <span>JAM</span>
+            <strong id="wb-clock">08:30</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-main">
+        <aside class="wb-tool-rail" aria-label="Peralatan Meja">
+          <div class="tool-rail-title">ALAT AKTIF</div>
+          <div id="wb-active-tool-card" class="active-tool-card"></div>
+          <div class="tool-rail-title">CATATAN LANGKAH</div>
+          <p id="wb-step-instruction" class="step-instruction">Tahan pada tiap kepala sekrup sampai putaran masuk zona hijau.</p>
+          <div class="wb-guide-tip" id="wb-guide-tip"></div>
+          <div class="wb-rail-actions">
+            <button id="btn-wb-pos" class="btn btn-ghost btn-sm" type="button">Beli Part (POS)</button>
+          </div>
+        </aside>
+
+        <div class="wb-stage">
+          <div class="wb-mat">
+            <div class="wb-stage-banner" id="wb-stage-banner"></div>
+            <div id="wb-minigame-mount" class="wb-minigame-mount"></div>
+            <div id="wb-feedback-pop" class="wb-feedback-pop hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HANDOVER / REPAIR REPORT MODAL -->
+    <div id="handover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="handover-title">
+      <div class="modal-card modal-receipt">
+        <div class="receipt-paper">
+          <div class="receipt-head">
+            <p class="receipt-brand">SERVIS SINAR JAYA</p>
+            <h2 id="handover-title">NOTA SERAH TERIMA</h2>
+            <p class="receipt-meta" id="handover-meta">Radio Transistor &bull; Kakek Harun</p>
+          </div>
+          <div class="receipt-rating">
+            <div class="rating-label" id="handover-label">SEMPURNA!</div>
+            <div class="rating-stars" id="handover-stars">★★★★★</div>
+            <p class="rating-quote" id="handover-quote">"Mantap betul, Mas! Suaranya jernih lagi!"</p>
+          </div>
+          <div class="receipt-lines" id="handover-lines"></div>
+          <div class="receipt-steps-breakdown" id="handover-steps"></div>
+          <button id="btn-handover-ok" class="btn btn-primary btn-block" type="button">Terima Pembayaran</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAPAK POS (PARTS SHOP & RETURN) MODAL -->
+    <div id="pos-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pos-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h2 id="pos-title">Lapak POS &mdash; Grosir Komponen</h2>
+            <p class="modal-sub">Saldo Kas: <strong id="pos-cash">Rp450.000</strong> &bull; <span id="pos-price-note">Harga normal</span></p>
+          </div>
+          <button class="icon-close" data-close-modal="pos-modal" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-pos-tab="buy" type="button">Belanja Part</button>
+          <button class="tab-btn" data-pos-tab="return" type="button">Retur Part</button>
+        </div>
+        <div id="pos-content" class="modal-scroll-body"></div>
+      </div>
+    </div>
+
+    <!-- UPGRADES, TOOLS & STAFF MODAL -->
+    <div id="upgrade-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h2 id="upgrade-title">Upgrade Bengkel</h2>
+            <p class="modal-sub">Saldo Kas: <strong id="upgrade-cash">Rp450.000</strong> &bull; Level <strong id="upgrade-level">1</strong></p>
+          </div>
+          <button class="icon-close" data-close-modal="upgrade-modal" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-upg-tab="tools" type="button">Alat Kerja</button>
+          <button class="tab-btn" data-upg-tab="shop" type="button">Perabot &amp; Ekspansi</button>
+          <button class="tab-btn" data-upg-tab="staff" type="button">Staf Bengkel</button>
+        </div>
+        <div id="upgrade-content" class="modal-scroll-body"></div>
+      </div>
+    </div>
+
+    <!-- LEDGER & CO-OP LOAN MODAL -->
+    <div id="ledger-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ledger-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h2 id="ledger-title">Buku Kas &amp; Cicilan Koperasi</h2>
+            <p class="modal-sub">Pantau pemasukan, pengeluaran, dan jatuh tempo pinjaman koperasi</p>
+          </div>
+          <button class="icon-close" data-close-modal="ledger-modal" aria-label="Tutup">&times;</button>
+        </div>
+        <div id="ledger-content" class="modal-scroll-body"></div>
+      </div>
+    </div>
+
+    <!-- OVERTIME OFFER MODAL -->
+    <div id="overtime-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ot-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="ot-title">Pukul 17:00 &mdash; Jam Tutup!</h2>
+        </div>
+        <p id="ot-desc" class="modal-text">Masih ada servisan belum selesai. Mau lembur sampai pukul 21:00?</p>
+        <div class="modal-footer modal-footer-between">
+          <button id="btn-ot-no" class="btn btn-ghost" type="button">Tutup Toko (Besok)</button>
+          <button id="btn-ot-yes" class="btn btn-amber" type="button">Lembur Sekarang</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- END OF DAY RECEIPT MODAL -->
+    <div id="eod-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eod-title">
+      <div class="modal-card modal-receipt">
+        <div class="receipt-paper">
+          <div class="receipt-head">
+            <p class="receipt-brand">SERVIS SINAR JAYA</p>
+            <h2 id="eod-title">NOTA TUTUP TOKO &bull; HARI 1</h2>
+            <p class="receipt-meta" id="eod-date-meta">Laporan Harian Kas &amp; Operasional</p>
+          </div>
+          <div class="receipt-lines" id="eod-lines"></div>
+          <div class="eod-loan-notice hidden" id="eod-loan-notice"></div>
+          <button id="btn-next-day" class="btn btn-primary btn-block" type="button">Buka Hari Berikutnya (08:00)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU MODAL -->
+    <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card modal-narrow">
+        <div class="modal-header">
+          <h2 id="pause-title">Permainan Dijeda</h2>
+          <button class="icon-close" data-close-modal="pause-modal" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="pause-stack">
+          <button id="btn-resume-game" class="btn btn-primary btn-block" type="button">Lanjutkan</button>
+          <button id="btn-pause-save" class="btn btn-ghost btn-block" type="button">Simpan Sekarang</button>
+          <button id="btn-pause-help" class="btn btn-ghost btn-block" type="button">Panduan Singkat</button>
+          <button id="btn-pause-title" class="btn btn-danger-ghost btn-block" type="button">Kembali ke Menu Utama</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP / GUIDE MODAL -->
+    <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="help-title">Panduan Bengkel</h2>
+          <button class="icon-close" data-close-modal="help-modal" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-scroll-body help-body">
+          <ul>
+            <li><strong>Jam Kerja:</strong> Buka 08:00, berhenti terima pelanggan baru 16:45, tutup 17:00 (tawaran lembur sampai 21:00).</li>
+            <li><strong>Tawar Harga:</strong> Kenali tipe pelanggan! <em>Bapak Batik</em> berani bayar Mahal; <em>Kakek</em>, <em>Ibu Berhijab</em>, dan <em>Pelajar</em> hemat.</li>
+            <li><strong>Obeng &amp; Solder:</strong> Tahan tombol mouse/sentuh, lalu <strong>lepas saat jarum di zona hijau</strong>. Jangan terlalu cepat (slek/dingin) atau kelewat (dol/gosong).</li>
+            <li><strong>Multimeter (Probe):</strong> Sentuh semua titik uji <code>TP1–TP6</code>, tunggu jarum stabil, lalu tandai titik yang menyimpang &gt;8% dari skema.</li>
+            <li><strong>Alat &amp; Part:</strong> Beli stok part di <strong>Lapak POS (P)</strong> dan tingkatkan alat/sewa ruko/rekrut staf di <strong>Upgrade (U)</strong>.</li>
+            <li><strong>Cicilan Koperasi:</strong> 4 kali bayar tiap 7 hari (H7, H14, H21, H28). Dua kali gagal bayar di cicilan yang sama, toko disita.</li>
+            <li><strong>Pintasan Keyboard:</strong> <code>Spasi</code> jeda waktu, <code>P</code> Lapak POS, <code>U</code> Upgrade, <code>Esc</code> tutup modal/jeda.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER / VICTORY MODAL -->
+    <div id="endgame-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
+      <div class="modal-card modal-narrow">
+        <div class="modal-header">
+          <h2 id="endgame-title">Permainan Berakhir</h2>
+        </div>
+        <p id="endgame-desc" class="modal-text"></p>
+        <div id="endgame-stats" class="endgame-stats"></div>
+        <div class="modal-footer modal-footer-between">
+          <button id="btn-endgame-keep" class="btn btn-ghost hidden" type="button">Lanjut Main</button>
+          <button id="btn-endgame-menu" class="btn btn-primary" type="button">Kembali ke Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
