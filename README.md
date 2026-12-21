@@ -1,10 +1,11 @@
 # Servis Sinar Jaya — Bengkel Elektronik Simulator Web
 
-Game simulasi bengkel servis elektronik Indonesia berbasis web (**pure HTML, CSS, & Vanilla JS ES Modules**), terinspirasi dari **Servis Jaya**. Bisa dimainkan langsung di browser desktop maupun HP tanpa instalasi dan tanpa server backend (progres tersimpan otomatis di `localStorage`).
+Game simulasi bengkel servis elektronik Indonesia **3D berbasis web** (**Three.js WebGL lokal + Vanilla JS ES Modules, tanpa CDN eksternal**), terinspirasi dari **Servis Jaya**. Bisa dimainkan langsung di browser desktop maupun HP tanpa instalasi dan tanpa server backend (progres tersimpan otomatis di `localStorage`).
 
 ## Fitur Utama
 
-- **Tampilan Bengkel 2.5D Hidup (`<canvas>`)**: Jam dinding berjalan real-time (08:00–18:00 + lembur sampai 21:00), cuaca hujan deras, mati listrik dengan lampu darurat & tombol cek sekring MCB, spanduk toko saingan mulai Hari 5, dan ekspansi **Sewa Ruko Sebelah**.
+- **Bengkel Diorama 3D Isometrik Interaktif (`Three.js WebGL`)**: Potongan ruangan *low-poly* dengan lantai keramik, dinding bata terakota, trotoar berjalur kuning, pintu kaca, papan tarif hijau, pegboard alat, jam dinding analog 3D real-time, cuaca hujan 3D, mati listrik + lampu darurat, spanduk toko saingan Hari 5+, ekspansi **Sewa Ruko Sebelah**, serta **seret untuk putar kamera 3D & scroll untuk zoom**.
+- **Meja Kerja 3D POV (`workbench3d.js`)**: Meja kayu dengan cutting mat bergaris, organizer komponen transparan, multimeter digital kuning, toolbox merah, gulungan timah, perangkat 3D yang bisa dibuka tutupnya, dan alat 3D animasi (obeng, solder berasap, kuas, heat gun, probe, pinset).
 - **3 Slot Simpanan & 3 Tingkat Kesulitan**:
   - **Mudah**: Modal Rp600.000, stok part awal melimpah, panduan & contekan warna resistor aktif, toleransi minigame lebar.
   - **Sedang**: Modal Rp450.000, pengalaman seimbang dengan stok awal secukupnya.

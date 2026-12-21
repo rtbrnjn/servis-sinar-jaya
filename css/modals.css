@@ -441,6 +441,40 @@
   position: relative;
 }
 
+.receipt-taped {
+  background: #fcf6e3;
+  overflow: visible;
+}
+.receipt-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 84px;
+  height: 22px;
+  background: rgba(242, 214, 133, 0.85);
+  border: 1px solid rgba(130, 100, 30, 0.35);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+}
+.receipt-stamp {
+  width: fit-content;
+  margin: 4px auto 12px;
+  padding: 4px 18px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  color: #15803d;
+  border: 3.5px solid #15803d;
+  border-radius: 8px;
+  transform: rotate(-7deg);
+  background: rgba(220, 252, 231, 0.45);
+}
+.receipt-stamp.loss {
+  color: #b91c1c;
+  border-color: #b91c1c;
+  background: rgba(254, 226, 226, 0.45);
+}
+
 .receipt-head {
   text-align: center;
   border-bottom: 2px dashed var(--ink-300);

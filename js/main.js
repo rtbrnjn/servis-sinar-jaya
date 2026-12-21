@@ -7,7 +7,8 @@ import {
   getDiff, getLevelInfo, getQueueCap, getPartPrice, addLedger, getNextDueInstallment,
   getDailyUtilityCost, getDailyWages, computeAcceptChance, spawnCustomer,
 } from './state.js';
-import { ShopCanvas } from './shopCanvas.js';
+import { Shop3D } from './shop3d.js';
+import { Workbench3D } from './workbench3d.js';
 import { getDeviceSVG } from './devicesArt.js';
 import { mountMinigame } from './minigames.js';
 import { sound } from './audio.js';
@@ -28,14 +29,16 @@ let selectedDifficulty = 'sedang';
 let currentPosTab = 'buy';
 let currentUpgTab = 'tools';
 let lastFrameTime = performance.now();
-let staffWorkTimers = {};
 
-const shopCanvas = new ShopCanvas($('shop-canvas'), () => state, () => {
+const shop3d = new Shop3D($('shop-canvas'), () => state, () => {
   if (state?.waitingCustomer && screen === 'shop') {
     openCustomerModal();
   }
 });
-shopCanvas.start();
+const workbench3d = new Workbench3D($('wb-canvas'));
+$('cust-3d-bubble').onclick = () => {
+  if (state?.waitingCustomer && screen === 'shop') openCustomerModal();
+};
 
 // ============ UTILITY UI ============
 function toast(msg, kind = '') {
@@ -161,10 +164,13 @@ function renderDifficultyGrid() {
 
 function enterShop() {
   screen = 'shop';
+  shop3d.setActive(true);
+  workbench3d.setActive(false);
   $('title-screen').classList.add('hidden');
   $('workbench-screen').classList.add('hidden');
   $('game-hud').classList.remove('hidden');
   $('queue-dock').classList.remove('hidden');
+  $('orbit-hint').classList.remove('hidden');
   spawnTimer = 2.8;
   timeSpeed = 1;
   speedIdx = 0;
@@ -181,9 +187,13 @@ function returnToTitle() {
   if (cleanupMinigame) { cleanupMinigame(); cleanupMinigame = null; }
   screen = 'title';
   state = null;
+  shop3d.setActive(true);
+  workbench3d.setActive(false);
   $('game-hud').classList.add('hidden');
   $('queue-dock').classList.add('hidden');
   $('counter-callout').classList.add('hidden');
+  $('cust-3d-bubble').classList.add('hidden');
+  $('orbit-hint').classList.add('hidden');
   $('power-cut-banner').classList.add('hidden');
   $('event-toast-card').classList.add('hidden');
   $('workbench-screen').classList.add('hidden');
@@ -197,10 +207,36 @@ function loop(now) {
   const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
   lastFrameTime = now;
 
+  // Render active 3D WebGL scene every frame
+  if (screen === 'workbench') {
+    workbench3d.renderFrame(dt);
+  } else {
+    shop3d.renderFrame(dt);
+    // Project floating HTML bubble over 3D customer's head
+    const bub = $('cust-3d-bubble');
+    if (screen === 'shop' && state?.waitingCustomer && !anyBlockingModalOpen()) {
+      const p = shop3d.getCustomerBubblePos();
+      if (p) {
+        bub.classList.remove('hidden');
+        bub.style.left = `${p.x}px`;
+        bub.style.top = `${p.y}px`;
+        $('cust-3d-title').textContent = `${state.waitingCustomer.device.short} • Klik!`;
+        const pct = Math.max(0, Math.min(100, (state.waitingCustomer.patience / state.waitingCustomer.maxPatience) * 100));
+        const fill = $('cust-3d-fill');
+        fill.style.width = `${pct}%`;
+        fill.style.background = pct > 50 ? '#1f9d55' : pct > 25 ? '#d97706' : '#c53030';
+      } else {
+        bub.classList.add('hidden');
+      }
+    } else {
+      bub.classList.add('hidden');
+    }
+  }
+
   if (state && (screen === 'shop' || screen === 'workbench') && !state.gameOver && !anyBlockingModalOpen()) {
     const effSpeed = timeSpeed;
     if (effSpeed > 0) {
-      // Clock advances ~ 4.2 game minutes per real second at 1x (so a day lasts ~2 min real time)
+      // Clock advances ~ 3.4 game minutes per real second at 1x
       const prevMin = state.minutes;
       state.minutes += dt * (screen === 'workbench' ? 1.45 : 3.4) * effSpeed;
 
@@ -578,8 +614,12 @@ function openWorkbench(jobId) {
   job.assignedTo = null; // Player takes over
   activeJobId = jobId;
   screen = 'workbench';
+  shop3d.setActive(false);
+  workbench3d.setActive(true);
   $('workbench-screen').classList.remove('hidden');
   $('counter-callout').classList.add('hidden');
+  $('cust-3d-bubble').classList.add('hidden');
+  $('orbit-hint').classList.add('hidden');
   $('power-cut-banner').classList.add('hidden');
   renderWorkbenchStep(job);
 }
@@ -588,7 +628,10 @@ function exitWorkbench() {
   if (cleanupMinigame) { cleanupMinigame(); cleanupMinigame = null; }
   activeJobId = null;
   screen = 'shop';
+  workbench3d.setActive(false);
+  shop3d.setActive(true);
   $('workbench-screen').classList.add('hidden');
+  $('orbit-hint').classList.remove('hidden');
   renderQueueDock();
   renderHUD();
 }
@@ -622,6 +665,11 @@ function renderWorkbenchStep(job) {
   const meta = STEP_META[curStep.type] || STEP_META.screws;
   const toolDef = TOOLS[meta.tool] || TOOLS.obeng;
   const toolLv = state.tools?.[meta.tool] || 1;
+
+  // Update live 3D workbench device lid & active 3D tool mesh!
+  const lidOpen = !(curStep.type === 'screws' && curStep.mode === 'open');
+  workbench3d.setDevice(job.device.id, lidOpen);
+  workbench3d.setTool(meta.tool);
 
   $('wb-active-tool-card').innerHTML = `
     <div class="active-tool-icon">${meta.icon}</div>
@@ -1197,6 +1245,10 @@ function finishDay() {
     <div class="receipt-row total"><span>Arus Kas Bersih</span><span>${net >= 0 ? '+' : ''}${FORMAT_RP(net)}</span></div>
     <div class="receipt-row"><span>Saldo Akhir</span><span>${FORMAT_RP(state.cash)}</span></div>
   `;
+
+  const stampEl = $('eod-stamp');
+  stampEl.textContent = net >= 0 ? 'UNTUNG' : 'RUGI';
+  stampEl.classList.toggle('loss', net < 0);
 
   saveGame(state);
   showModal('eod-modal');

@@ -6,9 +6,6 @@
   <meta name="description" content="Simulasi bengkel servis elektronik Indonesia berbasis web. Terima pelanggan, tawar harga, perbaiki perangkat lewat 15 minigame meja kerja, dan besarkan kiosmu." />
   <title>Servis Sinar Jaya — Bengkel Elektronik Simulator Web</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23184e49'/%3E%3Crect x='14' y='18' width='36' height='28' rx='5' fill='%23fcf7ec' stroke='%231f1b16' stroke-width='3'/%3E%3Ccircle cx='28' cy='32' r='7' fill='%23e59322' stroke='%231f1b16' stroke-width='2.5'/%3E%3Crect x='39' y='25' width='6' height='14' rx='2' fill='%231f645d'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/layout.css" />
   <link rel="stylesheet" href="./css/modals.css" />
@@ -16,8 +13,13 @@
 </head>
 <body>
   <div id="app" class="app-root">
-    <!-- Animated Live Shop Canvas (visible on title & gameplay) -->
-    <canvas id="shop-canvas" class="shop-canvas" aria-label="Tampilan bengkel Servis Sinar Jaya"></canvas>
+    <!-- Live 3D Isometric Shop Diorama (Three.js WebGL) -->
+    <canvas id="shop-canvas" class="shop-canvas" aria-label="Tampilan 3D bengkel Servis Sinar Jaya"></canvas>
+    <button id="cust-3d-bubble" type="button" class="cust-3d-bubble hidden">
+      <strong id="cust-3d-title">Radio &bull; Klik!</strong>
+      <div class="b-bar"><div id="cust-3d-fill"></div></div>
+    </button>
+    <div id="orbit-hint" class="orbit-hint hidden">Seret untuk putar 3D &bull; Scroll untuk zoom</div>
 
     <!-- TITLE SCREEN OVERLAY -->
     <section id="title-screen" class="title-screen" aria-label="Layar Utama">
@@ -227,8 +229,9 @@
       </div>
     </div>
 
-    <!-- WORKBENCH SCREEN (Full interactive repair view) -->
-    <section id="workbench-screen" class="workbench-screen hidden" aria-label="Meja Kerja Servis">
+    <!-- WORKBENCH SCREEN (Full interactive 3D repair view) -->
+    <section id="workbench-screen" class="workbench-screen hidden" aria-label="Meja Kerja 3D">
+      <canvas id="wb-canvas" class="wb-canvas" aria-label="Meja kerja 3D"></canvas>
       <div class="wb-topbar">
         <div class="wb-job-info">
           <button id="btn-wb-back" class="btn btn-ghost btn-sm" type="button">&larr; Kembali ke Toko</button>
@@ -361,13 +364,15 @@
     <!-- END OF DAY RECEIPT MODAL -->
     <div id="eod-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eod-title">
       <div class="modal-card modal-receipt">
-        <div class="receipt-paper">
+        <div class="receipt-paper receipt-taped">
+          <div class="receipt-tape"></div>
           <div class="receipt-head">
             <p class="receipt-brand">SERVIS SINAR JAYA</p>
             <h2 id="eod-title">NOTA TUTUP TOKO &bull; HARI 1</h2>
             <p class="receipt-meta" id="eod-date-meta">Laporan Harian Kas &amp; Operasional</p>
           </div>
           <div class="receipt-lines" id="eod-lines"></div>
+          <div id="eod-stamp" class="receipt-stamp">UNTUNG</div>
           <div class="eod-loan-notice hidden" id="eod-loan-notice"></div>
           <button id="btn-next-day" class="btn btn-primary btn-block" type="button">Buka Hari Berikutnya (08:00)</button>
         </div>
